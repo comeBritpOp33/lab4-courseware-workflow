@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 import math
@@ -51,6 +52,96 @@ def parse(text: str) -> dict:
         elif line.startswith("- 练习："):
             cur["quiz"] = _parse_quiz(line[len("- 练习："):].strip())
     return {"title": title or "未命名课件", "chars": len(re.sub(r"\s+", "", text)),
+            "sections": sections}
+
+
+def _assign_line(sec: dict, line: str) -> None:
+    """把一行『要点：/易错：/练习：』写入 section（PPTX/PDF 文本也走这里）。"""
+    line = line.strip().lstrip("-").strip()
+    sec["raw"] += line + "\n"
+    if line.startswith("要点："):
+        sec["summary"] = line[len("要点："):].strip()
+    elif line.startswith("易错："):
+        sec["misconception"] = line[len("易错："):].strip()
+    elif line.startswith("练习："):
+        sec["quiz"] = _parse_quiz(line[len("练习："):].strip())
+
+
+def parse_file(path: str) -> dict:
+    """按扩展名分派：.md / .txt 走 parse；.pptx 走 parse_pptx；.pdf 走 parse_pdf。"""
+    ext = os.path.splitext(path)[1].lower()
+    if ext == ".pptx":
+        return parse_pptx(path)
+    if ext == ".pdf":
+        return parse_pdf(path)
+    return parse(open(path, encoding="utf-8").read())
+
+
+def parse_pptx(path: str) -> dict:
+    """从 PPTX 抽取文本，转成与 Markdown 相同的节结构：每页一节，首行为节名。"""
+    from pptx import Presentation
+
+    prs = Presentation(path)
+    title, sections = "", []
+    for slide in prs.slides:
+        texts = []
+        for shape in slide.shapes:
+            if not getattr(shape, "has_text_frame", False):
+                continue
+            for para in shape.text_frame.paragraphs:
+                t = "".join(r.text for r in para.runs).strip()
+                if t:
+                    texts.append(t)
+        if not texts:
+            continue
+        if not title:
+            title = texts[0]
+        sec = {"name": texts[0], "summary": "", "misconception": "", "quiz": {}, "raw": ""}
+        for line in texts[1:]:
+            _assign_line(sec, line)
+        sections.append(sec)
+    raw_len = sum(len(re.sub(r"\s+", "", x["raw"])) for x in sections)
+    return {"title": title or "未命名课件", "chars": raw_len, "sections": sections}
+
+
+def parse_pdf(path: str) -> dict:
+    """从 PDF 抽文本：按『## 标题』或『第 N 节』分节，再走同一套行解析。"""
+    import pymupdf  # PyMuPDF
+
+    doc = pymupdf.open(path)
+    text = "\n".join(page.get_text() for page in doc)
+    title, sections = "", []
+    cur = None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("# ") or (not title and line.startswith("#")):
+            title = line.lstrip("# ").strip()
+            continue
+        if line.startswith("## "):
+            cur = {"name": line[3:].strip(), "summary": "", "misconception": "",
+                   "quiz": {}, "raw": ""}
+            sections.append(cur)
+            continue
+        if line.startswith("要点：") or line.startswith("易错：") or line.startswith("练习："):
+            if cur is None:
+                cur = {"name": "未分节", "summary": "", "misconception": "",
+                       "quiz": {}, "raw": ""}
+                sections.append(cur)
+            _assign_line(cur, line)
+    return {"title": title or "未命名课件",
+            "chars": len(re.sub(r"\s+", "", text)), "sections": sections}
+
+
+def merge_parsed(parts: list) -> dict:
+    """多文件合并：章节顺序拼接，标题取第一个文件。"""
+    if not parts:
+        return {"title": "未命名课件", "chars": 0, "sections": []}
+    sections = []
+    for part in parts:
+        sections.extend(part["sections"])
+    return {"title": parts[0]["title"], "chars": sum(p["chars"] for p in parts),
             "sections": sections}
 
 
@@ -292,12 +383,28 @@ h1 {{ font-size:18px; margin:8px 0 4px; }}
 <script>
 const DATA = {data};
 let score = 0, combo = 0, idx = 0, stage = document.getElementById('stage');
+let quizPool = DATA.items.slice(), quizPos = 0, quizWrong = [], quizRound = 1;
 const $ = (id) => document.getElementById(id);
 function refresh() {{ $('score').textContent = score; $('combo').textContent = combo; }}
 
 function renderQuiz() {{
-  const it = DATA.items[idx % DATA.items.length];
-  $('prog').textContent = (idx % DATA.items.length + 1) + '/' + DATA.items.length;
+  if (quizPos >= quizPool.length) {{
+    if (!quizWrong.length) {{
+      stage.innerHTML = '<div style="font-size:16px">本关完成：得分 ' + score + '，无错题</div>';
+      $('prog').textContent = '完成';
+      return;
+    }}
+    quizRound += 1;
+    quizPool = quizWrong; quizWrong = []; quizPos = 0;
+    if (quizRound > 2) {{
+      stage.innerHTML = '<div style="font-size:16px">本关完成：得分 ' + score +
+        '，仍有 ' + quizPool.length + ' 题需要复习</div>';
+      return;
+    }}
+    stage.innerHTML = '<div style="font-size:16px">错题回炉：' + quizPool.length + ' 题重新作答</div>';
+  }}
+  const it = quizPool[quizPos % quizPool.length];
+  $('prog').textContent = '第' + quizRound + '轮 ' + (quizPos + 1) + '/' + quizPool.length;
   stage.innerHTML = '<div style="font-size:15px;line-height:1.6">' +
       it.q.replace(/</g, '&lt;') + '</div>';
   it.options.forEach((op, i) => {{
@@ -307,7 +414,7 @@ function renderQuiz() {{
       if (i === it.answer) {{
         b.classList.add('ok'); score += 10 + combo * 2; combo += 1;
       }} else {{
-        b.classList.add('bad'); combo = 0;
+        b.classList.add('bad'); combo = 0; quizWrong.push(it);
         [...stage.querySelectorAll('.opt')][it.answer].classList.add('ok');
       }}
       refresh();
@@ -315,6 +422,7 @@ function renderQuiz() {{
         '<div class="sub" style="margin-top:8px">解析：' +
         (it.explain || '—').replace(/</g, '&lt;') + '</div>');
       [...stage.querySelectorAll('.opt')].forEach(x => x.onclick = null);
+      quizPos += 1;
     }};
     stage.appendChild(b);
   }});
@@ -533,12 +641,12 @@ def compress_points(points: List[dict], limit: int = 35) -> List[dict]:
     return out
 
 
-def run_workflow(text: str, game_type: str = "quiz_rush", style: str = "standard",
+def run_workflow(text, game_type: str = "quiz_rush", style: str = "standard",
                  theme: str = "starry", skin: str = "starry",
                  duration_budget: int = 180, repair: bool = True) -> dict:
     t0 = time.perf_counter()
     warns: List[dict] = []
-    parsed = parse(text)
+    parsed = text if isinstance(text, dict) else parse(text)
     knowledge = extract(parsed)
     story = storyboard(knowledge, style)
     video = video_script(story, knowledge, style, theme)
@@ -581,11 +689,11 @@ def run_workflow(text: str, game_type: str = "quiz_rush", style: str = "standard
     return workflow
 
 
-def run_ab(text: str, game_type: str = "quiz_rush", style: str = "standard",
+def run_ab(text, game_type: str = "quiz_rush", style: str = "standard",
            theme: str = "starry", skin: str = "starry",
            duration_budget: int = 180) -> dict:
     """A/B：基线（不压缩、不返修）vs 本文工作流（压缩 + 返修）。"""
-    parsed = parse(text)
+    parsed = text if isinstance(text, dict) else parse(text)
     knowledge = extract(parsed)
     story = storyboard(knowledge, style)
     video = video_script(story, knowledge, style, theme)
