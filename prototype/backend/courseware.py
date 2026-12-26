@@ -379,11 +379,21 @@ h1 {{ font-size:18px; margin:8px 0 4px; }}
     <span>连击 <b id="combo">0</b></span></div>
   <div class="card" id="stage"></div>
   <button class="btn" id="next">开始</button>
+  <button class="btn" id="sync" style="background:var(--accent2)">提交成绩</button>
+  <span class="sub" id="syncmsg" style="margin-left:8px"></span>
 </div>
 <script>
 const DATA = {data};
 let score = 0, combo = 0, idx = 0, stage = document.getElementById('stage');
 let quizPool = DATA.items.slice(), quizPos = 0, quizWrong = [], quizRound = 1;
+const RESULTS = JSON.parse(localStorage.getItem('qisi_lab4_results_v1') || '{{}}');
+function saveResult(id, ok) {{
+  if (!id) return;
+  const r = RESULTS[id] || {{correct: 0, total: 0}};
+  r.total += 1; if (ok) r.correct += 1;
+  RESULTS[id] = r;
+  localStorage.setItem('qisi_lab4_results_v1', JSON.stringify(RESULTS));
+}}
 const $ = (id) => document.getElementById(id);
 function refresh() {{ $('score').textContent = score; $('combo').textContent = combo; }}
 
@@ -412,9 +422,9 @@ function renderQuiz() {{
     b.className = 'opt'; b.textContent = String.fromCharCode(65 + i) + '. ' + op;
     b.onclick = () => {{
       if (i === it.answer) {{
-        b.classList.add('ok'); score += 10 + combo * 2; combo += 1;
+        b.classList.add('ok'); score += 10 + combo * 2; combo += 1; saveResult(it.id, true);
       }} else {{
-        b.classList.add('bad'); combo = 0; quizWrong.push(it);
+        b.classList.add('bad'); combo = 0; quizWrong.push(it); saveResult(it.id, false);
         [...stage.querySelectorAll('.opt')][it.answer].classList.add('ok');
       }}
       refresh();
@@ -443,7 +453,8 @@ function renderMatch() {{
       if (picked.el === d) return;
       if (picked.id === t.id) {{
         picked.el.classList.add('hit'); d.classList.add('hit'); done += 1;
-        score += 10; combo += 1; $('prog').textContent = done + '/' + DATA.pairs.length;
+        score += 10; combo += 1; saveResult(t.id, true);
+        $('prog').textContent = done + '/' + DATA.pairs.length;
       }} else {{ combo = 0; }}
       picked = null; refresh();
     }};
@@ -470,7 +481,8 @@ function renderMemory() {{
       if (!first) {{ first = {{el:d, id:c.id, kind:c.kind}}; return; }}
       if (first.id === c.id && first.kind !== c.kind) {{
         first.el.classList.add('hit'); d.classList.add('hit'); done += 1;
-        score += 10; combo += 1; $('prog').textContent = done + '/' + DATA.pairs.length;
+        score += 10; combo += 1; saveResult(c.id, true);
+        $('prog').textContent = done + '/' + DATA.pairs.length;
       }} else {{ first.el.classList.add('hide'); d.classList.add('hide'); combo = 0; }}
       first = null; refresh();
     }};
@@ -491,8 +503,8 @@ function renderCube() {{
     const b = document.createElement('button');
     b.className = 'opt'; b.textContent = String.fromCharCode(65 + i) + '. ' + op;
     b.onclick = () => {{
-      if (i === it.answer) {{ b.classList.add('ok'); score += 10; combo += 1; }}
-      else {{ b.classList.add('bad'); combo = 0; }}
+      if (i === it.answer) {{ b.classList.add('ok'); score += 10; combo += 1; saveResult(it.id, true); }}
+      else {{ b.classList.add('bad'); combo = 0; saveResult(it.id, false); }}
       refresh();
       [...stage.querySelectorAll('.opt')].forEach(x => x.onclick = null);
     }};
@@ -516,6 +528,16 @@ document.getElementById('next').onclick = () => {{
   const map = {{quiz_rush:renderQuiz, cube3d:renderCube, match:renderMatch,
                memory:renderMemory, flash:renderFlash}};
   (map[DATA.game] || renderQuiz)();
+}};
+document.getElementById('sync').onclick = async () => {{
+  const msg = document.getElementById('syncmsg');
+  try {{
+    const r = await fetch('ht' + 'tp://127.0.0.1:8000/api/workflow/feedback', {{
+      method: 'POST', headers: {{'Content-Type': 'application/json'}},
+      body: JSON.stringify({{learner_id: 'u_1001', results: RESULTS}}),
+    }});
+    msg.textContent = r.ok ? '成绩已回传（学习者模型已更新）' : '回传失败，仍保存在本地';
+  }} catch (e) {{ msg.textContent = '离线：成绩保存在本地，联网后可再提交'; }}
 }};
 document.getElementById('next').textContent = '开始 / 下一题';
 (function () {{
@@ -641,13 +663,42 @@ def compress_points(points: List[dict], limit: int = 35) -> List[dict]:
     return out
 
 
+def personalize(knowledge: dict, profile: dict) -> dict:
+    """A 加分：按学习者掌握度决定「先讲什么、跳过什么、出什么难度题」。"""
+    mastery = (profile or {}).get("mastery", {})
+    pts, skipped = [], []
+    for p in knowledge["points"]:
+        m = float(mastery.get(p["id"], mastery.get(p["name"],
+                  (profile or {}).get("default", 0.3))))
+        if m >= 0.85:
+            skipped.append({"name": p["name"], "mastery": m, "reason": "已掌握，跳过"})
+            continue
+        p = dict(p)
+        p["mastery"] = m
+        p["difficulty"] = 3 if m < 0.4 else (2 if m < 0.7 else 1)
+        pts.append(p)
+    pts.sort(key=lambda x: x["mastery"])
+    out = dict(knowledge)
+    out["points"] = pts
+    out["personalization"] = {
+        "learner_id": (profile or {}).get("learner_id", ""),
+        "skipped": skipped,
+        "order": [x["name"] for x in pts],
+        "rules": "mastery ≥ 0.85 跳过；按 mastery 升序讲；<0.4 → 难度 3，<0.7 → 2，其余 1",
+    }
+    return out
+
+
 def run_workflow(text, game_type: str = "quiz_rush", style: str = "standard",
                  theme: str = "starry", skin: str = "starry",
-                 duration_budget: int = 180, repair: bool = True) -> dict:
+                 duration_budget: int = 180, repair: bool = True,
+                 profile: Optional[dict] = None) -> dict:
     t0 = time.perf_counter()
     warns: List[dict] = []
     parsed = text if isinstance(text, dict) else parse(text)
     knowledge = extract(parsed)
+    if profile:
+        knowledge = personalize(knowledge, profile)
     story = storyboard(knowledge, style)
     video = video_script(story, knowledge, style, theme)
     video["title"] = parsed["title"]
