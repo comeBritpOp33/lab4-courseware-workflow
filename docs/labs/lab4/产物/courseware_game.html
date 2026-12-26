@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课件学习游戏 · quiz_rush</title>
+<style>
+:root { --bg:#0b1026; --card:#1b2a4a; --accent:#8fb3ff; --accent2:#f5d67b; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:#f2f5ff;
+       font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif; }
+.wrap { max-width:440px; margin:0 auto; padding:14px; }
+h1 { font-size:18px; margin:8px 0 4px; }
+.sub { font-size:12px; opacity:.75; margin-bottom:12px; }
+.card { background:var(--card); border:1px solid rgba(255,255,255,.12);
+         border-radius:12px; padding:14px; margin-bottom:12px; }
+.opt { display:block; width:100%; text-align:left; margin:6px 0; padding:10px 12px;
+        border-radius:10px; border:1px solid rgba(255,255,255,.2);
+        background:rgba(255,255,255,.06); color:#fff; font-size:14px; cursor:pointer; }
+.opt.ok { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent) inset; }
+.opt.bad { border-color:#ff7a7a; }
+.btn { padding:10px 16px; border-radius:10px; border:0; cursor:pointer;
+        background:var(--accent); color:#08111f; font-weight:700; }
+.stats { display:flex; gap:14px; font-size:13px; margin-bottom:10px; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.tile { padding:10px; border-radius:10px; background:rgba(255,255,255,.08);
+         font-size:13px; cursor:pointer; min-height:56px; display:flex;
+         align-items:center; justify-content:center; text-align:center; }
+.tile.hit { background:var(--accent2); color:#1a1220; }
+.tile.hide { background:rgba(255,255,255,.04); color:transparent; }
+.cube { width:120px; height:120px; margin:10px auto; position:relative;
+         transform-style:preserve-3d; transition:transform .8s; }
+.cube div { position:absolute; width:120px; height:120px; border:1px solid var(--accent);
+             display:flex; align-items:center; justify-content:center; font-size:12px;
+             background:rgba(255,255,255,.05); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>课件学习游戏</h1>
+  <div class="sub">玩法：quiz_rush · 皮肤：starry · 单文件离线</div>
+  <div class="stats"><span>得分 <b id="score">0</b></span><span>进度 <b id="prog">0/0</b></span>
+    <span>连击 <b id="combo">0</b></span></div>
+  <div class="card" id="stage"></div>
+  <button class="btn" id="next">开始</button>
+</div>
+<script>
+const DATA = {"game": "quiz_rush", "skin": "starry", "items": [{"id": "栈_后进先出", "q": "元素按 1、2、3 依次入栈，再全部出栈，出栈顺序是？", "options": ["1、2、3", "3、2、1", "1、3、2", "3、1、2"], "answer": 1, "explain": "后进先出，最后入栈的 3 最先出栈。"}, {"id": "队列_先进先出", "q": "一个顺序循环队列容量为 8，采用留一个空位的判满方式，最多能存放几个元素？", "options": ["8", "7", "6", "9"], "answer": 1, "explain": "留一个空位区分队空与队满，最多存放 7 个。"}, {"id": "链表_指针修改", "q": "在单链表结点 p 之后插入新结点 s，正确的指针操作顺序是？", "options": ["p.next = s 后再 s.next = p.next", "s.next = p.next 后再 p.next = s", "s.next = s 后再 p.next = s", "p.next = null 后再 s.next = p"], "answer": 1, "explain": "先让新结点接上后继，再让前驱指向新结点。"}, {"id": "树_遍历顺序", "q": "一棵非空二叉树的遍历结果中，哪一种遍历一定以根结点结尾？", "options": ["前序", "中序", "后序", "层序"], "answer": 2, "explain": "后序遍历先访问左右子树，最后访问根结点。"}], "pairs": [{"id": "栈_后进先出", "name": "栈：后进先出", "summary": "栈只允许在栈顶做插入与删除，遵循后进先出"}, {"id": "队列_先进先出", "name": "队列：先进先出", "summary": "队列在队尾入队、在队头出队，遵循先进先出"}, {"id": "链表_指针修改", "name": "链表：指针修改", "summary": "单链表插入与删除只改指针而不搬移元素"}, {"id": "树_遍历顺序", "name": "树：遍历顺序", "summary": "二叉树的前序遍历先访问根，中序遍历在左右子树之间访问根"}]};
+let score = 0, combo = 0, idx = 0, stage = document.getElementById('stage');
+const $ = (id) => document.getElementById(id);
+function refresh() { $('score').textContent = score; $('combo').textContent = combo; }
+
+function renderQuiz() {
+  const it = DATA.items[idx % DATA.items.length];
+  $('prog').textContent = (idx % DATA.items.length + 1) + '/' + DATA.items.length;
+  stage.innerHTML = '<div style="font-size:15px;line-height:1.6">' +
+      it.q.replace(/</g, '&lt;') + '</div>';
+  it.options.forEach((op, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = String.fromCharCode(65 + i) + '. ' + op;
+    b.onclick = () => {
+      if (i === it.answer) {
+        b.classList.add('ok'); score += 10 + combo * 2; combo += 1;
+      } else {
+        b.classList.add('bad'); combo = 0;
+        [...stage.querySelectorAll('.opt')][it.answer].classList.add('ok');
+      }
+      refresh();
+      stage.insertAdjacentHTML('beforeend',
+        '<div class="sub" style="margin-top:8px">解析：' +
+        (it.explain || '—').replace(/</g, '&lt;') + '</div>');
+      [...stage.querySelectorAll('.opt')].forEach(x => x.onclick = null);
+    };
+    stage.appendChild(b);
+  });
+}
+
+function renderMatch() {
+  idx = 0; stage.innerHTML = '<div class="pair" id="pair"></div>';
+  const left = DATA.pairs.map(p => ({k:'l' + p.id, id:p.id, t:p.name}));
+  const right = DATA.pairs.map(p => ({k:'r' + p.id, id:p.id, t:p.summary}));
+  const all = [...left, ...right].sort(() => Math.random() - .5);
+  let picked = null, done = 0;
+  $('prog').textContent = '0/' + DATA.pairs.length;
+  all.forEach(t => {
+    const d = document.createElement('div');
+    d.className = 'tile'; d.textContent = t.t;
+    d.onclick = () => {
+      if (!picked) { picked = {el:d, id:t.id}; return; }
+      if (picked.el === d) return;
+      if (picked.id === t.id) {
+        picked.el.classList.add('hit'); d.classList.add('hit'); done += 1;
+        score += 10; combo += 1; $('prog').textContent = done + '/' + DATA.pairs.length;
+      } else { combo = 0; }
+      picked = null; refresh();
+    };
+    $('pair').appendChild(d);
+  });
+}
+
+function renderMemory() {
+  idx = 0; stage.innerHTML = '<div class="pair" id="pair"></div>';
+  const cards = [];
+  DATA.pairs.forEach(p => {
+    cards.push({id:p.id, t:p.name, kind:'name'});
+    cards.push({id:p.id, t:p.summary, kind:'sum'});
+  });
+  cards.sort(() => Math.random() - .5);
+  let first = null, done = 0;
+  $('prog').textContent = '0/' + DATA.pairs.length;
+  cards.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'tile hide'; d.textContent = c.t;
+    d.onclick = () => {
+      if (!d.classList.contains('hide')) return;
+      d.classList.remove('hide');
+      if (!first) { first = {el:d, id:c.id, kind:c.kind}; return; }
+      if (first.id === c.id && first.kind !== c.kind) {
+        first.el.classList.add('hit'); d.classList.add('hit'); done += 1;
+        score += 10; combo += 1; $('prog').textContent = done + '/' + DATA.pairs.length;
+      } else { first.el.classList.add('hide'); d.classList.add('hide'); combo = 0; }
+      first = null; refresh();
+    };
+    $('pair').appendChild(d);
+  });
+}
+
+function renderCube() {
+  const it = DATA.items[idx % Math.max(1, DATA.items.length)];
+  const faces = ['front','back','right','left','top','bottom'];
+  stage.innerHTML = '<div class="cube" id="cube">' +
+    faces.map((f, i) => '<div style="transform:rotateY(' + (i*90) + 'deg) translateZ(60px)">' +
+      ['栈','队','链','树','图','列'][i] + '</div>').join('') + '</div>' +
+    '<div style="font-size:15px;line-height:1.6" id="cq">' + it.q + '</div>';
+  let ang = 0; setInterval(() => { ang += 2; const c = $('cube');
+    if (c) c.style.transform = 'rotateX(-12deg) rotateY(' + ang + 'deg)'; }, 60);
+  it.options.forEach((op, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = String.fromCharCode(65 + i) + '. ' + op;
+    b.onclick = () => {
+      if (i === it.answer) { b.classList.add('ok'); score += 10; combo += 1; }
+      else { b.classList.add('bad'); combo = 0; }
+      refresh();
+      [...stage.querySelectorAll('.opt')].forEach(x => x.onclick = null);
+    };
+    stage.appendChild(b);
+  });
+}
+
+function renderFlash() {
+  stage.innerHTML = '<div style="font-size:15px;line-height:1.7" id="front"></div>';
+  let i = 0, show = false;
+  const p = DATA.pairs[i % Math.max(1, DATA.pairs.length)];
+  const draw = () => {
+    $('front').textContent = show ? p.summary : p.name;
+    $('prog').textContent = (i % Math.max(1, DATA.pairs.length) + 1) + '/' + DATA.pairs.length;
+  };
+  draw();
+  stage.onclick = () => { show = !show; draw(); if (show) { score += 2; } refresh(); };
+}
+
+document.getElementById('next').onclick = () => {
+  const map = {quiz_rush:renderQuiz, cube3d:renderCube, match:renderMatch,
+               memory:renderMemory, flash:renderFlash};
+  (map[DATA.game] || renderQuiz)();
+};
+document.getElementById('next').textContent = '开始 / 下一题';
+(function () {
+  const map = {quiz_rush:renderQuiz, cube3d:renderCube, match:renderMatch,
+               memory:renderMemory, flash:renderFlash};
+  (map[DATA.game] || renderQuiz)();
+})();
+</script>
+</body>
+</html>
