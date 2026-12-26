@@ -1,0 +1,52 @@
+{
+  "u_1001": {
+    "nodes": {
+      "栈_后进先出": {
+        "correct": 4,
+        "total": 4,
+        "mastery": 0.9
+      },
+      "队列_先进先出": {
+        "correct": 1,
+        "total": 3,
+        "mastery": 0.25
+      },
+      "链表_指针修改": {
+        "correct": 0,
+        "total": 2,
+        "mastery": 0.1
+      },
+      "树_遍历顺序": {
+        "correct": 2,
+        "total": 2,
+        "mastery": 0.6
+      }
+    },
+    "records": [
+      {
+        "node": "栈_后进先出",
+        "correct": 4,
+        "total": 4,
+        "ts": 1798292411891
+      },
+      {
+        "node": "队列_先进先出",
+        "correct": 1,
+        "total": 3,
+        "ts": 1798292411892
+      },
+      {
+        "node": "链表_指针修改",
+        "correct": 0,
+        "total": 2,
+        "ts": 1798292411894
+      },
+      {
+        "node": "树_遍历顺序",
+        "correct": 2,
+        "total": 2,
+        "ts": 1798292411895
+      }
+    ]
+  }
+}
