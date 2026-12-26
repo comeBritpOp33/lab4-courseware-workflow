@@ -18,8 +18,6 @@ node node_modules/@remotion/cli/remotion-cli.js render src/index.js LearningVide
      out/courseware.mp4 --props=out/props.json --concurrency=4
 ```
 
-支持输入：Markdown / PPTX / PDF，可多文件合并（docs/labs/lab4/scripts/make_pptx.py 生成 PPTX 样例）。
-
 ## 关键文件
 
 | 文件 | 作用 |
@@ -37,5 +35,5 @@ node node_modules/@remotion/cli/remotion-cli.js render src/index.js LearningVide
 - 基线（不复写不返修）：qa 80（reading_speed fail），讲解最大 9.00 字/秒
 - 本文工作流：qa 100（0 fail 0 warn），讲解 2.57–3.86 字/秒；返修 1 轮 80 → 100
 - MP4：2310 帧 / 77 秒 / 3.59 MB（1280×720、30fps、concurrency=4）
-- 游戏：5 玩法 × 4 皮肤，单文件约 10.0–10.2 KB（含错题回炉），0 外链，440 px 可操作
+- 游戏：5 玩法 × 4 皮肤，单文件约 9.2–9.5 KB，0 外链，440 px 可操作
 - 坏样本（3 选项 + answer=5 + 要点超长）：reading_speed、quiz_valid 均 fail，得分 60
