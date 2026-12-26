@@ -14,7 +14,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from courseware import run_workflow, run_ab  # noqa: E402
+from courseware import run_workflow, run_ab, parse_file, merge_parsed  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_OUT = os.path.join(HERE, "workflow_out")
@@ -33,11 +33,12 @@ def main():
     ap.add_argument("--out", default=DEFAULT_OUT)
     args = ap.parse_args()
 
-    text = open(args.courseware, encoding="utf-8").read()
+    files = [x.strip() for x in args.courseware.split(",") if x.strip()]
+    parsed = merge_parsed([parse_file(f) for f in files])
     os.makedirs(args.out, exist_ok=True)
 
     if args.ab:
-        res = run_ab(text, args.game_type, args.style, args.theme, args.skin,
+        res = run_ab(parsed, args.game_type, args.style, args.theme, args.skin,
                      args.duration_budget)
         base, mine = res["baseline"], res["mine"]
         with open(os.path.join(args.out, "baseline.json"), "w", encoding="utf-8") as f:
@@ -57,7 +58,7 @@ def main():
         }, ensure_ascii=False, indent=2))
         return
 
-    wf = run_workflow(text, args.game_type, args.style, args.theme, args.skin,
+    wf = run_workflow(parsed, args.game_type, args.style, args.theme, args.skin,
                       args.duration_budget)
     payload = {k: v for k, v in wf.items() if k != "game_html"}
     with open(os.path.join(args.out, "workflow.json"), "w", encoding="utf-8") as f:
