@@ -1,0 +1,48 @@
+{
+  "rounds": 2,
+  "agents": [
+    {
+      "role": "教材分析员",
+      "event": "extract",
+      "detail": "4 个知识点、4 道题"
+    },
+    {
+      "role": "分镜师",
+      "event": "storyboard",
+      "detail": "10 个场景，每个场景带 intent"
+    },
+    {
+      "role": "视频脚本",
+      "event": "video_script",
+      "detail": "2310 帧 / 77.0 秒"
+    },
+    {
+      "role": "出题人",
+      "event": "game_script",
+      "detail": "quiz_rush，4 题 / 4 对"
+    },
+    {
+      "role": "质检员",
+      "event": "reject",
+      "round": 1,
+      "score": 80,
+      "fails": [
+        "reading_speed"
+      ],
+      "hint": "超出 5 字/秒：栈：后进先出 9.00；队列：先进先出 8.14；链表：指针修改 8.29；树：遍历顺序 7.43"
+    },
+    {
+      "role": "分镜师",
+      "event": "rework",
+      "round": 1,
+      "detail": "按 hint 压缩要点（≤35 字/场景）后重新送检",
+      "score": 100
+    },
+    {
+      "role": "质检员",
+      "event": "accept",
+      "score": 100,
+      "detail": "通过"
+    }
+  ]
+}
