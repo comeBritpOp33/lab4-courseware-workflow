@@ -1,0 +1,135 @@
+{
+  "A": {
+    "profile": {
+      "learner_id": "u_1001",
+      "mastery": {
+        "栈_后进先出": 0.88,
+        "队列_先进先出": 0.3,
+        "链表_指针修改": 0.25,
+        "树_遍历顺序": 0.6
+      }
+    },
+    "points_before": 4,
+    "frames_before": 2310,
+    "points_after": 3,
+    "frames_after": 1800,
+    "seconds_after": 60.0,
+    "order": [
+      "链表：指针修改",
+      "队列：先进先出",
+      "树：遍历顺序"
+    ],
+    "difficulty": {
+      "链表：指针修改": 3,
+      "队列：先进先出": 3,
+      "树：遍历顺序": 2
+    },
+    "skipped": [
+      {
+        "name": "栈：后进先出",
+        "mastery": 0.88,
+        "reason": "已掌握，跳过"
+      }
+    ]
+  },
+  "B": {
+    "rounds": 2,
+    "events": [
+      [
+        "教材分析员",
+        "extract",
+        null
+      ],
+      [
+        "分镜师",
+        "storyboard",
+        null
+      ],
+      [
+        "视频脚本",
+        "video_script",
+        null
+      ],
+      [
+        "出题人",
+        "game_script",
+        null
+      ],
+      [
+        "质检员",
+        "reject",
+        80
+      ],
+      [
+        "分镜师",
+        "rework",
+        100
+      ],
+      [
+        "质检员",
+        "accept",
+        100
+      ]
+    ],
+    "reject_scores": [
+      80
+    ]
+  },
+  "C": {
+    "learner_nodes": {
+      "栈_后进先出": {
+        "correct": 4,
+        "total": 4,
+        "mastery": 0.9
+      },
+      "队列_先进先出": {
+        "correct": 1,
+        "total": 3,
+        "mastery": 0.25
+      },
+      "链表_指针修改": {
+        "correct": 0,
+        "total": 2,
+        "mastery": 0.1
+      },
+      "树_遍历顺序": {
+        "correct": 2,
+        "total": 2,
+        "mastery": 0.6
+      }
+    },
+    "records": 4,
+    "skipped": [
+      {
+        "name": "栈：后进先出",
+        "mastery": 0.9,
+        "reason": "已掌握，跳过"
+      }
+    ],
+    "order": [
+      "链表：指针修改",
+      "队列：先进先出",
+      "树：遍历顺序"
+    ],
+    "frames": 1800,
+    "points": 3,
+    "qa": 100
+  },
+  "D": {
+    "files": 3,
+    "unique": 2,
+    "duplicate": 1,
+    "cold_ms": 9.7,
+    "warm_ms": 4.57,
+    "cold_cache": [
+      "miss",
+      "miss",
+      "hit"
+    ],
+    "warm_cache": [
+      "hit",
+      "hit",
+      "hit"
+    ]
+  }
+}
