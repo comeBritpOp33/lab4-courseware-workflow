@@ -398,7 +398,7 @@
     },
     "item_count": 4,
     "pair_count": 4,
-    "bytes": 9462,
+    "bytes": 10218,
     "external_links": 0,
     "answer_visible": true,
     "offline": "ok"
@@ -438,7 +438,7 @@
       {
         "id": "game_playable",
         "status": "pass",
-        "detail": "9462 B，外链 0",
+        "detail": "10218 B，外链 0",
         "hint": ""
       },
       {
@@ -469,7 +469,7 @@
     "score": 100,
     "warns": 0,
     "fails": 0,
-    "generated_at": 1798290636018
+    "generated_at": 1798291948781
   },
   "repairs": [
     {
@@ -480,5 +480,5 @@
       "change": "compress_points(每场景 ≤35 字)"
     }
   ],
-  "elapsed_ms": 3.63
+  "elapsed_ms": 1.75
 }
