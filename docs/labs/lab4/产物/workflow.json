@@ -1,0 +1,484 @@
+{
+  "options": {
+    "game_type": "quiz_rush",
+    "style": "standard",
+    "theme": "starry",
+    "skin": "starry",
+    "duration_budget": 180
+  },
+  "courseware": {
+    "title": "数据结构 · 栈与队列",
+    "chars": 889,
+    "sections": 4
+  },
+  "knowledge": {
+    "points": [
+      {
+        "id": "栈_后进先出",
+        "name": "栈：后进先出",
+        "summary": "栈只允许在栈顶做插入与删除，遵循后进先出",
+        "misconception": "把「后进先出」记成「先进先出」，或者认为栈可以随机访问中间元素；写 push 与 pop 时把顺序写反。",
+        "objective": "理解后进先出的存取顺序并能判断出栈序列",
+        "example": "栈只允许在栈顶做插入与删除，遵循后进先出（LIFO），插入叫 push、删除叫 ",
+        "prereq": "",
+        "quiz": {
+          "stem": "元素按 1、2、3 依次入栈，再全部出栈，出栈顺序是？",
+          "options": [
+            "1、2、3",
+            "3、2、1",
+            "1、3、2",
+            "3、1、2"
+          ],
+          "keys": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "answer": 1,
+          "explain": "后进先出，最后入栈的 3 最先出栈。"
+        }
+      },
+      {
+        "id": "队列_先进先出",
+        "name": "队列：先进先出",
+        "summary": "队列在队尾入队、在队头出队，遵循先进先出",
+        "misconception": "把队头与队尾的操作弄反，或者循环队列判满时忘记留一个空位，导致队空与队满条件相同。",
+        "objective": "理解先进先出并能区分循环队列的队空/队满",
+        "example": "队列在队尾入队、在队头出队，遵循先进先出（FIFO）",
+        "prereq": "栈：后进先出",
+        "quiz": {
+          "stem": "一个顺序循环队列容量为 8，采用留一个空位的判满方式，最多能存放几个元素？",
+          "options": [
+            "8",
+            "7",
+            "6",
+            "9"
+          ],
+          "keys": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "answer": 1,
+          "explain": "留一个空位区分队空与队满，最多存放 7 个。"
+        }
+      },
+      {
+        "id": "链表_指针修改",
+        "name": "链表：指针修改",
+        "summary": "单链表插入与删除只改指针而不搬移元素",
+        "misconception": "先改前驱指针再保存后继，导致后继丢失；删除时忘记回收结点内存，或者忘记更新头指针。",
+        "objective": "能说出指针修改顺序与不可逆的原因",
+        "example": "单链表插入与删除只改指针而不搬移元素，插入时要先把新结点的 next 指向后继，",
+        "prereq": "队列：先进先出",
+        "quiz": {
+          "stem": "在单链表结点 p 之后插入新结点 s，正确的指针操作顺序是？",
+          "options": [
+            "p.next = s 后再 s.next = p.next",
+            "s.next = p.next 后再 p.next = s",
+            "s.next = s 后再 p.next = s",
+            "p.next = null 后再 s.next = p"
+          ],
+          "keys": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "answer": 1,
+          "explain": "先让新结点接上后继，再让前驱指向新结点。"
+        }
+      },
+      {
+        "id": "树_遍历顺序",
+        "name": "树：遍历顺序",
+        "summary": "二叉树的前序遍历先访问根，中序遍历在左右子树之间访问根",
+        "misconception": "混淆前序与后序的访问顺序，或者认为遍历结果是唯一的；只知道一种遍历无法还原二叉树的结构。",
+        "objective": "能区分遍历顺序并说出对应结构",
+        "example": "二叉树的前序遍历先访问根，中序遍历在左右子树之间访问根，后序遍历最后访问根，三种",
+        "prereq": "链表：指针修改",
+        "quiz": {
+          "stem": "一棵非空二叉树的遍历结果中，哪一种遍历一定以根结点结尾？",
+          "options": [
+            "前序",
+            "中序",
+            "后序",
+            "层序"
+          ],
+          "keys": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "answer": 2,
+          "explain": "后序遍历先访问左右子树，最后访问根结点。"
+        }
+      }
+    ],
+    "blocked": [],
+    "counts": {
+      "sections": 4,
+      "points": 4
+    }
+  },
+  "storyboard": {
+    "scenes": [
+      {
+        "type": "title",
+        "title": "本期内容",
+        "text": "",
+        "intent": "片头：交代主题与学习目标",
+        "frames": 120
+      },
+      {
+        "type": "concept",
+        "point_id": "栈_后进先出",
+        "index": 1,
+        "title": "栈：后进先出",
+        "text": "栈只允许在栈顶做插入与删除，遵循后进先出",
+        "intent": "讲解：理解后进先出的存取顺序并能判断出栈序列",
+        "frames": 210
+      },
+      {
+        "type": "quiz",
+        "point_id": "栈_后进先出",
+        "index": 1,
+        "title": "栈：后进先出",
+        "text": "元素按 1、2、3 依次入栈，再全部出栈，出栈顺序是？",
+        "intent": "当堂检测：检验该知识点是否掌握",
+        "frames": 300
+      },
+      {
+        "type": "concept",
+        "point_id": "队列_先进先出",
+        "index": 2,
+        "title": "队列：先进先出",
+        "text": "队列在队尾入队、在队头出队，遵循先进先出",
+        "intent": "讲解：理解先进先出并能区分循环队列的队空/队满",
+        "frames": 210
+      },
+      {
+        "type": "quiz",
+        "point_id": "队列_先进先出",
+        "index": 2,
+        "title": "队列：先进先出",
+        "text": "一个顺序循环队列容量为 8，采用留一个空位的判满方式，最多能存放几个元素？",
+        "intent": "当堂检测：检验该知识点是否掌握",
+        "frames": 300
+      },
+      {
+        "type": "concept",
+        "point_id": "链表_指针修改",
+        "index": 3,
+        "title": "链表：指针修改",
+        "text": "单链表插入与删除只改指针而不搬移元素",
+        "intent": "讲解：能说出指针修改顺序与不可逆的原因",
+        "frames": 210
+      },
+      {
+        "type": "quiz",
+        "point_id": "链表_指针修改",
+        "index": 3,
+        "title": "链表：指针修改",
+        "text": "在单链表结点 p 之后插入新结点 s，正确的指针操作顺序是？",
+        "intent": "当堂检测：检验该知识点是否掌握",
+        "frames": 300
+      },
+      {
+        "type": "concept",
+        "point_id": "树_遍历顺序",
+        "index": 4,
+        "title": "树：遍历顺序",
+        "text": "二叉树的前序遍历先访问根，中序遍历在左右子树之间访问根",
+        "intent": "讲解：能区分遍历顺序并说出对应结构",
+        "frames": 210
+      },
+      {
+        "type": "quiz",
+        "point_id": "树_遍历顺序",
+        "index": 4,
+        "title": "树：遍历顺序",
+        "text": "一棵非空二叉树的遍历结果中，哪一种遍历一定以根结点结尾？",
+        "intent": "当堂检测：检验该知识点是否掌握",
+        "frames": 300
+      },
+      {
+        "type": "outro",
+        "title": "本期小结",
+        "text": "",
+        "intent": "片尾：回顾要点并提示练习",
+        "frames": 150
+      }
+    ],
+    "style": "standard"
+  },
+  "video": {
+    "fps": 30,
+    "width": 1280,
+    "height": 720,
+    "style": "standard",
+    "theme": "starry",
+    "frames": 2310,
+    "est_seconds": 77.0,
+    "nodes": [
+      {
+        "id": "栈_后进先出",
+        "name": "栈：后进先出",
+        "summary": "栈只允许在栈顶做插入与删除，遵循后进先出",
+        "objective": "理解后进先出的存取顺序并能判断出栈序列",
+        "misconception": "把「后进先出」记成「先进先出」，或者认为栈可以随机访问中间元素；写 push 与 pop 时把顺序写反。",
+        "intent": "讲解：理解后进先出的存取顺序并能判断出栈序列"
+      },
+      {
+        "id": "队列_先进先出",
+        "name": "队列：先进先出",
+        "summary": "队列在队尾入队、在队头出队，遵循先进先出",
+        "objective": "理解先进先出并能区分循环队列的队空/队满",
+        "misconception": "把队头与队尾的操作弄反，或者循环队列判满时忘记留一个空位，导致队空与队满条件相同。",
+        "intent": "讲解：理解先进先出并能区分循环队列的队空/队满"
+      },
+      {
+        "id": "链表_指针修改",
+        "name": "链表：指针修改",
+        "summary": "单链表插入与删除只改指针而不搬移元素",
+        "objective": "能说出指针修改顺序与不可逆的原因",
+        "misconception": "先改前驱指针再保存后继，导致后继丢失；删除时忘记回收结点内存，或者忘记更新头指针。",
+        "intent": "讲解：能说出指针修改顺序与不可逆的原因"
+      },
+      {
+        "id": "树_遍历顺序",
+        "name": "树：遍历顺序",
+        "summary": "二叉树的前序遍历先访问根，中序遍历在左右子树之间访问根",
+        "objective": "能区分遍历顺序并说出对应结构",
+        "misconception": "混淆前序与后序的访问顺序，或者认为遍历结果是唯一的；只知道一种遍历无法还原二叉树的结构。",
+        "intent": "讲解：能区分遍历顺序并说出对应结构"
+      }
+    ],
+    "quizzes": [
+      {
+        "id": "栈_后进先出",
+        "name": "栈：后进先出",
+        "stem": "元素按 1、2、3 依次入栈，再全部出栈，出栈顺序是？",
+        "options": [
+          "1、2、3",
+          "3、2、1",
+          "1、3、2",
+          "3、1、2"
+        ],
+        "answer": 1,
+        "explain": "后进先出，最后入栈的 3 最先出栈。",
+        "intent": "当堂检测：检验该知识点是否掌握"
+      },
+      {
+        "id": "队列_先进先出",
+        "name": "队列：先进先出",
+        "stem": "一个顺序循环队列容量为 8，采用留一个空位的判满方式，最多能存放几个元素？",
+        "options": [
+          "8",
+          "7",
+          "6",
+          "9"
+        ],
+        "answer": 1,
+        "explain": "留一个空位区分队空与队满，最多存放 7 个。",
+        "intent": "当堂检测：检验该知识点是否掌握"
+      },
+      {
+        "id": "链表_指针修改",
+        "name": "链表：指针修改",
+        "stem": "在单链表结点 p 之后插入新结点 s，正确的指针操作顺序是？",
+        "options": [
+          "p.next = s 后再 s.next = p.next",
+          "s.next = p.next 后再 p.next = s",
+          "s.next = s 后再 p.next = s",
+          "p.next = null 后再 s.next = p"
+        ],
+        "answer": 1,
+        "explain": "先让新结点接上后继，再让前驱指向新结点。",
+        "intent": "当堂检测：检验该知识点是否掌握"
+      },
+      {
+        "id": "树_遍历顺序",
+        "name": "树：遍历顺序",
+        "stem": "一棵非空二叉树的遍历结果中，哪一种遍历一定以根结点结尾？",
+        "options": [
+          "前序",
+          "中序",
+          "后序",
+          "层序"
+        ],
+        "answer": 2,
+        "explain": "后序遍历先访问左右子树，最后访问根结点。",
+        "intent": "当堂检测：检验该知识点是否掌握"
+      }
+    ],
+    "title": "栈：后进先出",
+    "duration_budget": 180
+  },
+  "game": {
+    "game_type": "quiz_rush",
+    "skin": "starry",
+    "game_id": "quiz_rush_starry",
+    "payload": {
+      "items": [
+        {
+          "id": "栈_后进先出",
+          "q": "元素按 1、2、3 依次入栈，再全部出栈，出栈顺序是？",
+          "options": [
+            "1、2、3",
+            "3、2、1",
+            "1、3、2",
+            "3、1、2"
+          ],
+          "answer": 1,
+          "explain": "后进先出，最后入栈的 3 最先出栈。"
+        },
+        {
+          "id": "队列_先进先出",
+          "q": "一个顺序循环队列容量为 8，采用留一个空位的判满方式，最多能存放几个元素？",
+          "options": [
+            "8",
+            "7",
+            "6",
+            "9"
+          ],
+          "answer": 1,
+          "explain": "留一个空位区分队空与队满，最多存放 7 个。"
+        },
+        {
+          "id": "链表_指针修改",
+          "q": "在单链表结点 p 之后插入新结点 s，正确的指针操作顺序是？",
+          "options": [
+            "p.next = s 后再 s.next = p.next",
+            "s.next = p.next 后再 p.next = s",
+            "s.next = s 后再 p.next = s",
+            "p.next = null 后再 s.next = p"
+          ],
+          "answer": 1,
+          "explain": "先让新结点接上后继，再让前驱指向新结点。"
+        },
+        {
+          "id": "树_遍历顺序",
+          "q": "一棵非空二叉树的遍历结果中，哪一种遍历一定以根结点结尾？",
+          "options": [
+            "前序",
+            "中序",
+            "后序",
+            "层序"
+          ],
+          "answer": 2,
+          "explain": "后序遍历先访问左右子树，最后访问根结点。"
+        }
+      ],
+      "pairs": [
+        {
+          "id": "栈_后进先出",
+          "name": "栈：后进先出",
+          "summary": "栈只允许在栈顶做插入与删除，遵循后进先出"
+        },
+        {
+          "id": "队列_先进先出",
+          "name": "队列：先进先出",
+          "summary": "队列在队尾入队、在队头出队，遵循先进先出"
+        },
+        {
+          "id": "链表_指针修改",
+          "name": "链表：指针修改",
+          "summary": "单链表插入与删除只改指针而不搬移元素"
+        },
+        {
+          "id": "树_遍历顺序",
+          "name": "树：遍历顺序",
+          "summary": "二叉树的前序遍历先访问根，中序遍历在左右子树之间访问根"
+        }
+      ]
+    },
+    "item_count": 4,
+    "pair_count": 4,
+    "bytes": 9462,
+    "external_links": 0,
+    "answer_visible": true,
+    "offline": "ok"
+  },
+  "qa": {
+    "checks": [
+      {
+        "id": "coverage",
+        "status": "pass",
+        "detail": "知识点数 4",
+        "hint": ""
+      },
+      {
+        "id": "fidelity",
+        "status": "pass",
+        "detail": "要点/易错非空",
+        "hint": ""
+      },
+      {
+        "id": "reading_speed",
+        "status": "pass",
+        "detail": "讲解场景最大 3.86 字/秒",
+        "hint": ""
+      },
+      {
+        "id": "quiz_valid",
+        "status": "pass",
+        "detail": "4 题选项与答案均有效",
+        "hint": ""
+      },
+      {
+        "id": "duration_budget",
+        "status": "pass",
+        "detail": "77.0s ≤ 180s",
+        "hint": ""
+      },
+      {
+        "id": "game_playable",
+        "status": "pass",
+        "detail": "9462 B，外链 0",
+        "hint": ""
+      },
+      {
+        "id": "extract_blocked",
+        "status": "pass",
+        "detail": "拦截 0 条",
+        "hint": ""
+      },
+      {
+        "id": "objective_present",
+        "status": "pass",
+        "detail": "每个知识点都有学习目标",
+        "hint": ""
+      },
+      {
+        "id": "text_overlap",
+        "status": "pass",
+        "detail": "相邻要点无高度重合",
+        "hint": ""
+      },
+      {
+        "id": "explain_quality",
+        "status": "pass",
+        "detail": "解析长度均 ≥5 字",
+        "hint": ""
+      }
+    ],
+    "score": 100,
+    "warns": 0,
+    "fails": 0,
+    "generated_at": 1798290636018
+  },
+  "repairs": [
+    {
+      "round": 1,
+      "rule": "reading_speed",
+      "before": 80,
+      "after": 100,
+      "change": "compress_points(每场景 ≤35 字)"
+    }
+  ],
+  "elapsed_ms": 3.63
+}
