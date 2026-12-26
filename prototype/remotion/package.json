@@ -1,0 +1,15 @@
+{
+  "name": "qisi-courseware-video",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "stills": "remotion still src/index.js LearningVideo stills/frame --props=../../docs/labs/lab4/瀹炴祴鏁版嵁/workflow_out/props.json",
+    "render": "remotion render src/index.js LearningVideo out/courseware.mp4 --props=../../docs/labs/lab4/瀹炴祴鏁版嵁/workflow_out/props.json"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.551"
+  }
+}
