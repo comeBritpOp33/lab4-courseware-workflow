@@ -120,7 +120,7 @@
       {
         "id": "game_playable",
         "status": "pass",
-        "detail": "9863 B，外链 0",
+        "detail": "10619 B，外链 0",
         "hint": ""
       },
       {
@@ -151,7 +151,7 @@
     "score": 80,
     "warns": 0,
     "fails": 1,
-    "generated_at": 1798290648904
+    "generated_at": 1798291954415
   },
   "qa_mine": {
     "checks": [
@@ -188,7 +188,7 @@
       {
         "id": "game_playable",
         "status": "pass",
-        "detail": "9462 B，外链 0",
+        "detail": "10218 B，外链 0",
         "hint": ""
       },
       {
@@ -219,7 +219,7 @@
     "score": 100,
     "warns": 0,
     "fails": 0,
-    "generated_at": 1798290648905
+    "generated_at": 1798291954416
   },
   "repairs": [
     {
@@ -232,7 +232,7 @@
   ],
   "games": {
     "quiz_rush": {
-      "bytes": 9462,
+      "bytes": 10218,
       "external_links": 0,
       "answer_visible": true,
       "items": 4,
@@ -240,7 +240,7 @@
       "offline": "ok"
     },
     "match": {
-      "bytes": 9450,
+      "bytes": 10206,
       "external_links": 0,
       "answer_visible": false,
       "items": 4,
@@ -248,7 +248,7 @@
       "offline": "ok"
     },
     "memory": {
-      "bytes": 9453,
+      "bytes": 10209,
       "external_links": 0,
       "answer_visible": false,
       "items": 4,
@@ -256,7 +256,7 @@
       "offline": "ok"
     },
     "cube3d": {
-      "bytes": 9453,
+      "bytes": 10209,
       "external_links": 0,
       "answer_visible": true,
       "items": 4,
@@ -264,7 +264,7 @@
       "offline": "ok"
     },
     "flash": {
-      "bytes": 9450,
+      "bytes": 10206,
       "external_links": 0,
       "answer_visible": false,
       "items": 4,
@@ -273,10 +273,10 @@
     }
   },
   "skins": {
-    "starry": 9462,
-    "aurora": 9462,
-    "sunset": 9462,
-    "candy": 9460
+    "starry": 10218,
+    "aurora": 10218,
+    "sunset": 10218,
+    "candy": 10216
   },
   "bad_sample_qa": {
     "checks": [
@@ -313,7 +313,7 @@
       {
         "id": "game_playable",
         "status": "pass",
-        "detail": "9462 B，外链 0",
+        "detail": "10218 B，外链 0",
         "hint": ""
       },
       {
@@ -344,7 +344,7 @@
     "score": 60,
     "warns": 0,
     "fails": 2,
-    "generated_at": 1798290648909
+    "generated_at": 1798291954418
   },
   "courseware2_qa": {
     "checks": [
@@ -381,7 +381,7 @@
       {
         "id": "game_playable",
         "status": "pass",
-        "detail": "9261 B，外链 0",
+        "detail": "10017 B，外链 0",
         "hint": ""
       },
       {
@@ -412,10 +412,21 @@
     "score": 100,
     "warns": 0,
     "fails": 0,
-    "generated_at": 1798290648904
+    "generated_at": 1798291954169
   },
   "courseware2_points": 4,
-  "elapsed_ms": 3.85,
+  "pptx": {
+    "title": "数据结构 · 栈与队列",
+    "sections": 5,
+    "points": 4,
+    "qa": 100
+  },
+  "merged": {
+    "points": 8,
+    "frames": 4350,
+    "qa": 100
+  },
+  "elapsed_ms": 2.95,
   "max_cps_baseline": 9.0,
   "max_cps_mine": 3.86
 }
