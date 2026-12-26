@@ -37,3 +37,20 @@ node node_modules/@remotion/cli/remotion-cli.js render src/index.js LearningVide
 - MP4：2310 帧 / 77 秒 / 3.59 MB（1280×720、30fps、concurrency=4）
 - 游戏：5 玩法 × 4 皮肤，单文件约 9.2–9.5 KB，0 外链，440 px 可操作
 - 坏样本（3 选项 + answer=5 + 要点超长）：reading_speed、quiz_valid 均 fail，得分 60
+
+
+## 加分题（A–D，合计 +10 封顶）
+
+`ash
+# A 个性化（按掌握度跳过/排序/定难度）
+python workflow_run.py --profile ../../docs/labs/lab4/实测数据/learner_profile.json
+# B 多智能体（教材分析/分镜师/出题人/质检员，质检打回重做 1 轮）
+python workflow_run.py --agents
+# C 学习闭环（游戏成绩 → /api/workflow/feedback → learner.json → 下次生成）
+python -m uvicorn main:app --port 8000   # 再打开游戏点「提交成绩」
+python workflow_run.py --learner u_1001
+# D 批量与缓存（3 份课件冷 9.70 ms → 热 4.57 ms）
+python workflow_run.py --batch ../../docs/labs/lab4/课件/数据结构_栈与队列.md,../../docs/labs/lab4/课件/线性代数_矩阵与变换.md,../../docs/labs/lab4/课件/数据结构_栈与队列.md
+`
+
+E（视频视觉升级）/ F（游戏引擎升级）未做：E 需要 5–10 名同学真实盲评，未收集；加分 A–D 已达 +10 上限。
